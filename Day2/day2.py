@@ -1,7 +1,13 @@
-input = open("inputDay2.txt")
-inputString = input.read()
+from pathlib import Path
 
-inputString = inputString.strip()
+script_dir = Path(__file__).resolve().parent
+input_path = script_dir / "input.txt"
+
+with input_path.open("r", encoding="utf-8") as f:
+    raw_data = f.read()
+
+inputString = raw_data.strip()
+
 
 order = ["r","o","y","g","b","v"]
 
@@ -15,8 +21,6 @@ for i in range(0, -len(order), -1):
     for y in range(inputString.count(color)):
         newInstructions+=color
 
-
-print(newInstructions)
 # Distance
 
 def distance(instructionList):
@@ -41,5 +45,3 @@ print("Distance instructions")
 print(distance(inputString))
 print("Distance optimized")
 print(distance(newInstructions))
-
-input.close()

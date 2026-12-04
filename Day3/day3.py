@@ -1,9 +1,15 @@
-input = open("inputDay3.txt")
+from pathlib import Path
 
+script_dir = Path(__file__).resolve().parent
+input_path = script_dir / "input.txt"
+
+with input_path.open("r", encoding="utf-8") as f:
+    raw_data = f.readlines()
+
+inputData = raw_data
 map = []
 
-for line in input:
-    line = line.replace("\n","")
+for line in inputData:
     mapRow = []
     for item in line:
         mapRow.append(item=="#")
