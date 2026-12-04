@@ -1,88 +1,128 @@
-input = open("inputDay3.txt")
 
-map = []
 
-for line in input:
+import collections
+
+
+def verifyDuplicates(s1,s2,s3,s4):
+    result = [(s1,s2,s3,s4),
+              (s1,s2,s4,s3),
+              (s1,s3,s2,s4),
+              (s1,s3,s4,s2),
+              (s1,s4,s3,s2),
+              (s1,s4,s2,s3),
+
+              (s2,s1,s3,s4),
+              (s2,s1,s4,s3),
+              (s2,s3,s1,s4),
+              (s2,s3,s4,s1),
+              (s2,s4,s1,s3),
+              (s2,s4,s3,s1),
+
+              (s3,s1,s2,s4),
+              (s3,s1,s4,s2),
+              (s3,s2,s1,s4),
+              (s3,s2,s4,s1),
+              (s3,s4,s1,s2),
+              (s3,s4,s2,s1),
+
+              (s4,s1,s3,s4),
+              (s4,s1,s4,s3),
+              (s4,s2,s1,s3),
+              (s4,s2,s3,s1),
+              (s4,s3,s1,s2),
+              (s4,s3,s2,s1)]
+    return result
+
+foret = open("j3.txt")
+
+carte = []
+
+for line in foret:
     line = line.replace("\n","")
     mapRow = []
-    for item in line:
-        mapRow.append(item=="#")
-    map.append(mapRow)
-
-
-mapWidth=len(map[0])
-mapHeight=len(map)
-
-squareCount=0
-
-# check for square of side length n where our tree at x,y is at the top left (check for top right corner, and bottom corners)
-# x,y : tree coords
-# n : square side length
-def checkForStraightSquare(x,y,n):
-    if x+n >= mapWidth or y+n >= mapHeight:
-        return False
-    return map[y][x+n] and map[y+n][x] and map[y+n][x+n]
-
-for x in range(mapWidth):
-    for y in range(mapHeight):
-        # if tree
-        tree = map[y][x]
-        if tree:
-            # iterate over item of the same row
-            # i = size of side
-            for i in range(1,mapWidth-x):
-                if checkForStraightSquare(x,y,i):
-                    squareCount+=1
-                
-
-print("Squares : "+ str(squareCount))
-
-rotatedSquareCount=0
-def TreeOnCoord(x,y):
-            # RETURN FALSE ON OUT OF RANGE
-            if x < 0 or x >= mapWidth or y < 0 or y >= mapHeight:
-                return False
-            return map[y][x]
-
-for x in range(mapWidth):
-    for y in range(mapHeight):
-        tree = TreeOnCoord(x,y)
-        # check for tree on current coords (this will be our top left corner)
-        if tree:
-            for xOffset in range(1,mapWidth-x):
-                for yOffset in range(0,mapHeight-y):
-                    offSettedTree=TreeOnCoord(x+xOffset,y+yOffset)
-                    # check for tree on offsetted coord (top right)
-                    if offSettedTree:
-                        # check for bottom left corner offset(x,y) => offset (-y,x)
-                        if TreeOnCoord(x-yOffset,y+xOffset):
-                            # check for bottom right corner
-                            if TreeOnCoord(x+xOffset-yOffset,y+yOffset+xOffset):
-                                rotatedSquareCount+=1
-
-
-print("Rotated squares : " + str(rotatedSquareCount))
-
-altRotatedSquareCount=0
-
-for x in range(mapWidth):
-    for y in range(mapHeight):
-        tree = map[y][x]
-        # tree at x,y = top left corner of our square
-        if tree:
-            # i = rotation offset
-            for i in range(0,x):
-                # n = square side length ()
-                for n in range(1,mapWidth-x+i):
-                    try:
-                        # check for top right corner, bottom left corner, bottom right corner   
-                        if map[y-i][x+n] and map[y+n][x+i] and map[y+n+i][x+n]:
-                            altRotatedSquareCount+=1
-                    except:
-                        continue
+    for j in line:
+        mapRow.append(j)
+    carte.append(mapRow[:])
 
 
 
-            
-# alternative method has 5 fake positive (duplicates ?)
-print("Rotated squares (alternative method) : "+ str(altRotatedSquareCount))
+
+test = [["#",".","#",".","#"],
+        [".",".",".",".",".",],
+        ["#",".","#",".","#"],
+        [".",".",".",".",".",],
+        ["#",".","#",".","#"]]
+
+test2 = [[".","#",".",".","."],
+        [".",".",".",".","#",],
+        [".",".",".",".","."],
+        ["#",".",".",".",".",],
+        [".",".",".","#","."]]
+
+test3 = [[".",".","#",".",".",".","."],
+         [".",".",".",".","#",".","."],
+         [".","#",".",".",".",".","#"],
+         [".",".",".","#",".",".","."],
+         ["#",".",".",".",".","#","."],
+         [".",".","#",".",".",".","."],
+         [".",".",".",".","#",".","."]]
+
+# 2,0
+# 4,1
+# x-(ny-y), y+(nx-x)
+# (x-(ny-y))+(nx-x), y+(nx-x)+(ny-y)
+
+# 1,4
+# 2,6
+#  = x+(ny-y), y-(nx-x)
+#  = x+(ny-y)+(nx-x), (y-(nx-x))+(ny-y)
+
+
+
+
+def checkSquare(x,y,map):
+    carre = []
+    for i in range(x+1, len(map)):
+        if map[i][y] == "#":
+            if (y+(i-x)) < len(map) and map[x][y+(i-x)] == "#":
+                if (y+(i-x)) < len(map) and map[i][y+(i-x)] == "#":
+                    tmp = ((x,y), (i,y), (x,y+(i-x)), (i,y+(i-x)))
+                    carre.append(tmp)
+    return carre
+
+def checkSquareAngle(x,y,map):
+    carre = []
+    for nx in range(x+1, len(map)):
+            for ny in range(len(map)):
+                if map[nx][ny] == "#":
+                    if x+(ny-y) < len(map) and y-(nx-x) < len(map) and x+(ny-y) >= 0 and y-(nx-x) >= 0:
+                        if map[x+(ny-y)][y-(nx-x)] == "#":
+                            if x+(ny-y)+(nx-x) < len(map) and (y-(nx-x))+(ny-y) < len(map) and (y-(nx-x))+(ny-y) >= 0 and x+(ny-y)+(nx-x) >= 0 :
+                                if map[x+(ny-y)+(nx-x)][(y-(nx-x))+(ny-y)] == "#":
+                                    tmp = ((x,y), (nx,ny), (x+(ny-y), y-(nx-x)), (x+(ny-y)+(nx-x), (y-(nx-x))+(ny-y)))
+                                    carre.append(tmp)
+    return carre
+
+
+
+def countSquares(map):
+    squares = 0
+    calculSquare = []
+    for x in range(len(map)):
+        for y in range(len(map)):
+            if map[x][y] == "#":
+                calculSquare = calculSquare + checkSquareAngle(x,y,map)
+                calculSquare = calculSquare + checkSquare(x,y,map)
+    
+    for i in calculSquare:
+        if i in verifyDuplicates(i[0],i[1],i[2],i[3]):
+            calculSquare.remove(i)
+    squares += len(calculSquare)
+    return squares
+
+print(countSquares(carte))
+
+
+
+
+
